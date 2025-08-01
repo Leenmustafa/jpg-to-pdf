@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تحويل صورة إلى PDF</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      direction: rtl;
+      text-align: center;
+      background-color: #f9f9f9;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    input, button {
+      margin: 15px;
+      padding: 10px;
+    }
+    img {
+      max-width: 80%;
+      margin-top: 20px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🖼️ تحويل صورة إلى ملف PDF</h1>
+  <input type="file" id="imageInput" accept="image/*" />
+  <br>
+  <button onclick="convertToPDF()">📄 تحويل إلى PDF</button>
+  <br><br>
+  <a id="downloadLink" style="display:none;" download="converted.pdf">📥 تحميل ملف PDF</a>
+  <br><br>
+  <img id="preview" src="" alt="معاينة الصورة" />
+
+  <script>
+    async function convertToPDF() {
+      const input = document.getElementById('imageInput');
+      const file = input.files[0];
+      if (!file) {
+        alert("يرجى اختيار صورة");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        const imageData = e.target.result;
+        document.getElementById('preview').src = imageData;
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+        const imgProps = pdf.getImageProperties(imageData);
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+        pdf.addImage(imageData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+
+        const pdfBlob = pdf.output("blob");
+        const pdfURL = URL.createObjectURL(pdfBlob);
+
+        const link = document.getElementById('downloadLink');
+        link.href = pdfURL;
+        link.style.display = 'inline-block';
+        link.textContent = "📥 تحميل ملف PDF";
+      };
+
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>
